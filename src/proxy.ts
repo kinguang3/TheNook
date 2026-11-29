@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
 
   // 没有 Supabase 会话 Cookie 时（绝大多数匿名访问）跳过建客户端与验签：
   // 省掉一次客户端初始化与 claims 解析。判断失误也不会出错——请求头缺失时
-  // getCurrentUser 会回退到 getUser，只是多一次 Auth 往返。
+  // getSessionUser 会回退到 getUser，只是多一次 Auth 往返。
   const mayHaveSession = request.cookies
     .getAll()
     .some((cookie) => cookie.name.startsWith(SESSION_COOKIE_PREFIX));

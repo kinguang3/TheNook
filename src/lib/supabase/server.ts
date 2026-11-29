@@ -72,12 +72,4 @@ export const getSessionUser = cache(
   },
 );
 
-// 需要读写 Supabase 的调用方继续用这个：用户信息与客户端并行获取，
-// 客户端本身也按请求缓存，不会和 getSessionUser 的兜底路径重复初始化。
-export const getCurrentUser = cache(async () => {
-  const [supabase, user] = await Promise.all([
-    createClient(),
-    getSessionUser(),
-  ]);
-  return { supabase, user };
-});
+

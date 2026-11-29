@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { type RatingStatView, type UserDataPatch } from "@/lib/types";
 
 export type UserDataResult = { data?: UserDataPatch; error?: string };
@@ -12,10 +12,11 @@ export async function setFavorite(
   bookId: string,
   active: boolean,
 ): Promise<UserDataResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
+  const supabase = await createClient();
 
   if (active) {
     const { error } = await supabase.from("favorites").upsert(
@@ -44,7 +45,7 @@ export async function setRating(
   bookId: string,
   value: number,
 ): Promise<UserDataResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
@@ -52,6 +53,7 @@ export async function setRating(
   if (!Number.isInteger(value) || value < 1 || value > 5) {
     return { error: "评分必须是 1-5 的整数。" };
   }
+  const supabase = await createClient();
 
   // upsert 更新分支不会触发列默认值，updated_at 需显式写入
   const { error } = await supabase.from("ratings").upsert(

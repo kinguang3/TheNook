@@ -1,7 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { REVIEW_MAX_LENGTH } from "@/lib/types";
 import type { Review } from "@/lib/types";
 
@@ -26,7 +26,7 @@ export async function createReview(
   bookId: string,
   content: string,
 ): Promise<ReviewMutationResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后发表评论。" };
   }
@@ -35,6 +35,7 @@ export async function createReview(
   if (invalid) {
     return { error: invalid };
   }
+  const supabase = await createClient();
 
   // 身份取自服务端会话（proxy 验签后复用），不信任前端传入的 user_id；
   // 顺带 return 里嵌入 profiles，省掉插入后再查一次昵称的往返
@@ -80,7 +81,7 @@ export async function updateReview(
   reviewId: string,
   content: string,
 ): Promise<ReviewMutationResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
@@ -89,6 +90,7 @@ export async function updateReview(
   if (invalid) {
     return { error: invalid };
   }
+  const supabase = await createClient();
 
   // 同时按 id 与 user_id 过滤：即使 RLS 失效也不会改到他人评论
   // 只回传变更后的字段：作者昵称等未变内容客户端已有，无需再联查 profiles
@@ -121,10 +123,11 @@ export async function updateReview(
 export async function deleteReview(
   reviewId: string,
 ): Promise<ReviewMutationResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
+  const supabase = await createClient();
 
   const { data, error } = await supabase
     .from("reviews")

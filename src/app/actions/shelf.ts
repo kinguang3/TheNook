@@ -1,6 +1,6 @@
 "use server";
 
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { deriveShelfStatus, isShelfStatus } from "@/lib/types";
 import type { ShelfData, ShelfStatus } from "@/lib/types";
 
@@ -29,7 +29,7 @@ export async function setProgress(
   bookId: string,
   progressValue: number,
 ): Promise<ShelfResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
@@ -39,6 +39,7 @@ export async function setProgress(
   }
 
   const progress = Math.min(Math.max(Math.round(progressValue), 0), 100);
+  const supabase = await createClient();
 
   // upsert + select 一次往返拿回写入后的行，省掉重新查询整张书架
   const { data, error } = await supabase
@@ -67,7 +68,7 @@ export async function setStatus(
   bookId: string,
   status: string,
 ): Promise<ShelfResult> {
-  const { supabase, user } = await getCurrentUser();
+  const user = await getSessionUser();
   if (!user) {
     return { error: "请先登录后操作。" };
   }
@@ -77,6 +78,7 @@ export async function setStatus(
   }
 
   const progress = status === "finished" ? 100 : status === "unread" ? 0 : null;
+  const supabase = await createClient();
 
   const record: {
     user_id: string;
