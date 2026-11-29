@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { getAuthors, getBooks, getSeries } from "@/lib/data";
+import { getCatalog } from "@/lib/data";
 import { absoluteUrl } from "@/lib/site";
 
 // 目录来自 Supabase：请求时生成，避免本地/CI 构建阶段依赖外部网络。
@@ -15,11 +15,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const [books, authors, seriesList] = await Promise.all([
-      getBooks(),
-      getAuthors(),
-      getSeries(),
-    ]);
+    // 一次取回完整目录：route handler 里 React cache 不一定能去重，
+    // 三个 getter 并行可能在冷缓存时重复请求同一份目录
+    const { books, authors, seriesList } = await getCatalog();
 
     return [
       ...home,

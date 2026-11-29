@@ -143,7 +143,7 @@ async function fetchCatalog(): Promise<{
 
 // generateMetadata 与页面会同时请求目录：React cache 按请求去重，
 // 冷缓存时也不会对同一张表并发查两次；unstable_cache 继续负责跨请求缓存。
-const getCatalog = cache(
+export const getCatalog = cache(
   unstable_cache(fetchCatalog, ["catalog"], CATALOG_CACHE),
 );
 
