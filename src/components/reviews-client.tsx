@@ -66,6 +66,10 @@ export function ReviewsClient({
     [],
   );
 
+  const handleReviewCreated = useCallback((created: Review) => {
+    setReviews((prev) => [created, ...prev]);
+  }, []);
+
   const handleDelete = useCallback(async (review: Review) => {
     if (deletingIdRef.current) return;
     if (!window.confirm("确定删除这条书评吗？")) return;
@@ -193,7 +197,7 @@ export function ReviewsClient({
       <ReviewComposer
         book={book}
         isAuthed={isAuthed}
-        onCreated={(created) => setReviews((prev) => [created, ...prev])}
+        onCreated={handleReviewCreated}
       />
     </>
   );
@@ -351,8 +355,13 @@ type ReviewComposerProps = {
   onCreated: (review: Review) => void;
 };
 
-// 输入区独立持有草稿状态：打字时只重渲染这一段，不带动整份书评列表
-function ReviewComposer({ book, isAuthed, onCreated }: ReviewComposerProps) {
+// 输入区独立持有草稿状态：打字时只重渲染这一段，不带动整份书评列表；
+// memo 让评分/编辑/删除等父级状态变化也不会打断正在输入的草稿
+const ReviewComposer = memo(function ReviewComposer({
+  book,
+  isAuthed,
+  onCreated,
+}: ReviewComposerProps) {
   const [content, setContent] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [formError, setFormError] = useState("");
@@ -433,4 +442,4 @@ function ReviewComposer({ book, isAuthed, onCreated }: ReviewComposerProps) {
       )}
     </section>
   );
-}
+});
