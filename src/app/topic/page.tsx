@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCurrentUser } from "@/lib/supabase/server";
-import { getAuthors, getBooks, getNotes, getSeries } from "@/lib/data";
+import { getCatalog, getNotes } from "@/lib/data";
 import type { Author, Series } from "@/lib/types";
 
 type TopicPageProps = {
@@ -21,7 +21,7 @@ export async function generateMetadata({
     };
   }
   const label = type === "series" ? "系列" : "作者";
-  const [authors, seriesList] = await Promise.all([getAuthors(), getSeries()]);
+  const { authors, seriesList } = await getCatalog();
   const name =
     type === "series"
       ? seriesList.find((entry) => entry.id === id)?.name
@@ -50,11 +50,9 @@ export default async function TopicPage({ searchParams }: TopicPageProps) {
   }
 
   // 目录数据走缓存；会话与目录互不依赖，一起发出请求，之后只补一次个人笔记
-  const [{ supabase, user }, authors, seriesList, books] = await Promise.all([
+  const [{ supabase, user }, { authors, seriesList, books }] = await Promise.all([
     getCurrentUser(),
-    getAuthors(),
-    getSeries(),
-    getBooks(),
+    getCatalog(),
   ]);
 
   // 主题、关联系列/作者都要反复按 id 查，先建 Map 避免多次线性扫描

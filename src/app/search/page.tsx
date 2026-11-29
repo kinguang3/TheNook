@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase/server";
-import { getAuthors, getBooks, getRatingStats } from "@/lib/data";
+import { getCatalog, getRatingStats } from "@/lib/data";
 import { SearchClient } from "@/components/search-client";
 
 type SearchPageProps = {
@@ -24,10 +24,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
   // 搜索需登录：未登录直接跳转登录页
   // 会话校验与缓存目录/评分并行，避免串行等待
-  const [user, books, authors, ratingStats] = await Promise.all([
+  const [user, { books, authors }, ratingStats] = await Promise.all([
     getSessionUser(),
-    getBooks(),
-    getAuthors(),
+    getCatalog(),
     getRatingStats(),
   ]);
   if (!user) {
