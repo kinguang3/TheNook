@@ -6,6 +6,15 @@ export const SESSION_USER_EMAIL_HEADER = "x-nook-uem";
 // 没有该前缀的 Cookie 时无需初始化 Supabase 客户端。
 export const SESSION_COOKIE_PREFIX = "sb-";
 
+// 会话 Cookie 可能是整块，也可能被拆成 -auth-token.0 / .1；
+// PKCE verifier 等同前缀 Cookie 不算会话，避免为它们白跑验签。
+export function isSessionCookie(name: string): boolean {
+  return (
+    name.startsWith(SESSION_COOKIE_PREFIX) &&
+    /-auth-token(?:\.\d+)?$/.test(name)
+  );
+}
+
 export type SessionUser = {
   id: string;
   email: string | null;

@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
-  SESSION_COOKIE_PREFIX,
+  isSessionCookie,
   SESSION_USER_EMAIL_HEADER,
   SESSION_USER_ID_HEADER,
 } from "@/lib/auth-session";
@@ -21,7 +21,7 @@ export async function proxy(request: NextRequest) {
   // getSessionUser 会回退到 getUser，只是多一次 Auth 往返。
   const mayHaveSession = request.cookies
     .getAll()
-    .some((cookie) => cookie.name.startsWith(SESSION_COOKIE_PREFIX));
+    .some((cookie) => isSessionCookie(cookie.name));
 
   // 官方 Next.js SSR 集成推荐用 getClaims：校验 JWT 的同时顺带刷新过期会话
   // （非对称签名下本地验签，对称密钥时自动回退 getUser）。

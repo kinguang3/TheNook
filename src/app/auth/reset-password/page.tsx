@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getSessionUser } from "@/lib/supabase/server";
-import { SESSION_COOKIE_PREFIX } from "@/lib/auth-session";
+import { isSessionCookie } from "@/lib/auth-session";
 import { ResetPasswordForm } from "@/components/auth-forms";
 
 export const metadata: Metadata = {
@@ -17,11 +17,7 @@ export default async function ResetPasswordPage() {
     const cookieStore = await cookies();
     const hasSessionCookie = cookieStore
       .getAll()
-      .some(
-        (c) =>
-          c.name.startsWith(SESSION_COOKIE_PREFIX) &&
-          c.name.endsWith("-auth-token"),
-      );
+      .some((cookie) => isSessionCookie(cookie.name));
     return (
       <main className="auth-wrap">
         <div className="auth-card">
