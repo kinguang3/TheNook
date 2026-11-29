@@ -30,6 +30,13 @@ const NEXT_STATUS: Record<ShelfStatus, ShelfStatus> = {
   finished: "unread",
 };
 
+const FILTERS: { key: Filter; label: string }[] = [
+  { key: "all", label: "全部" },
+  { key: "reading", label: "阅读中" },
+  { key: "finished", label: "已读完" },
+  { key: "unread", label: "未开始" },
+];
+
 // 无进度记录时复用同一个对象，避免每次重算 rows 都生成新 entry，
 // 让未变化的 ShelfRow 能继续命中 memo
 const EMPTY_SHELF_ENTRY: ShelfEntry = {
@@ -214,13 +221,6 @@ export function ShelfClient({
       });
   }, [books, shelf, favoriteSet, query, filter]);
 
-  const filters: { key: Filter; label: string }[] = [
-    { key: "all", label: "全部" },
-    { key: "reading", label: "阅读中" },
-    { key: "finished", label: "已读完" },
-    { key: "unread", label: "未开始" },
-  ];
-
   return (
     <div className="shelf">
       <div className="shelf-toolbar">
@@ -236,7 +236,7 @@ export function ShelfClient({
           spellCheck={false}
         />
         <div className="shelf-filters" role="group" aria-label="状态筛选">
-          {filters.map(({ key, label }) => (
+          {FILTERS.map(({ key, label }) => (
             <button
               key={key}
               type="button"
