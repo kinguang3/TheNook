@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import { getCatalog, getNotes } from "@/lib/data";
 import type { Author, Series } from "@/lib/types";
 
@@ -50,8 +50,8 @@ export default async function TopicPage({ searchParams }: TopicPageProps) {
   }
 
   // 目录数据走缓存；会话与目录互不依赖，一起发出请求，之后只补一次个人笔记
-  const [{ supabase, user }, { authors, seriesList, books }] = await Promise.all([
-    getCurrentUser(),
+  const [user, { authors, seriesList, books }] = await Promise.all([
+    getSessionUser(),
     getCatalog(),
   ]);
 
@@ -75,13 +75,13 @@ export default async function TopicPage({ searchParams }: TopicPageProps) {
     .sort((a, b) => a.year - b.year);
 
   // 只取当前专题书目的笔记：主题不存在时也不会白发一次查询
-  const notes = user
+  const notes: Record<string, string> = user
     ? await getNotes(
-        supabase,
+        await createClient(),
         user.id,
         topicBooks.map((book) => book.id),
       )
-    : ({} as Record<string, string>);
+    : {};
 
   const label = type === "author" ? "作者" : "系列";
 

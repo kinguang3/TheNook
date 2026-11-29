@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import {
   getBooks,
   getRatingForBook,
@@ -43,10 +43,7 @@ export default async function BookReviewsPage(
   const reviewsPromise = getReviewsByBook(bookId);
   const statPromise = getRatingStatForBook(bookId);
 
-  const [{ supabase, user }, books] = await Promise.all([
-    getCurrentUser(),
-    getBooks(),
-  ]);
+  const [user, books] = await Promise.all([getSessionUser(), getBooks()]);
   const book = books.find((entry) => entry.id === bookId);
   if (!book) {
     notFound();
@@ -56,7 +53,11 @@ export default async function BookReviewsPage(
   const [reviews, stat, initialUserRating] = await Promise.all([
     reviewsPromise,
     statPromise,
-    user ? getRatingForBook(supabase, user.id, bookId) : Promise.resolve(null),
+    user
+      ? createClient().then((supabase) =>
+          getRatingForBook(supabase, user.id, bookId),
+        )
+      : Promise.resolve(null),
   ]);
 
   // 结构化数据：公开书目 + 聚合评分 + 页面上可见的书评。
