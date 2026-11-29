@@ -147,14 +147,6 @@ export const getCatalog = cache(
   unstable_cache(fetchCatalog, ["catalog"], CATALOG_CACHE),
 );
 
-export async function getAuthors(): Promise<Author[]> {
-  return (await getCatalog()).authors;
-}
-
-export async function getSeries(): Promise<Series[]> {
-  return (await getCatalog()).seriesList;
-}
-
 export async function getBooks(): Promise<Book[]> {
   return (await getCatalog()).books;
 }
