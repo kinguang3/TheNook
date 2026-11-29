@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
-import { getCurrentUser } from "@/lib/supabase/server";
+import { getSessionUser } from "@/lib/supabase/server";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { RecoveryWatcher } from "@/components/recovery-watcher";
 import { Sidebar } from "@/components/sidebar";
@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout(props: LayoutProps<"/">) {
-  const { user } = await getCurrentUser();
+  const user = await getSessionUser();
 
   return (
     <html lang="zh-CN" className={plexMono.variable}>
