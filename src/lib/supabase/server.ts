@@ -2,6 +2,7 @@ import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies, headers } from "next/headers";
 import {
+  SESSION_COOKIE_PREFIX,
   SESSION_USER_EMAIL_HEADER,
   SESSION_USER_ID_HEADER,
   type SessionUser,
@@ -47,6 +48,17 @@ export const getSessionUser = cache(
         id,
         email: headerStore.get(SESSION_USER_EMAIL_HEADER),
       };
+    }
+
+    // 没有 sb- 会话 Cookie 时 getUser 只会返回 AuthSessionMissingError；
+    // 直接返回未登录，避免为匿名请求初始化 Supabase 客户端。
+    const cookieStore = await cookies();
+    if (
+      !cookieStore
+        .getAll()
+        .some(({ name }) => name.startsWith(SESSION_COOKIE_PREFIX))
+    ) {
+      return null;
     }
 
     const supabase = await createClient();
