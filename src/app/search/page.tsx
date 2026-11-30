@@ -22,16 +22,16 @@ export async function generateMetadata({
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q } = await searchParams;
 
-  // 搜索需登录：未登录直接跳转登录页
-  // 会话校验与缓存目录/评分并行，避免串行等待
-  const [user, { books, authors }, ratingStats] = await Promise.all([
-    getSessionUser(),
-    getCatalog(),
-    getRatingStats(),
-  ]);
+  // 搜索需登录：先确认会话，未登录直接跳转，避免为匿名访客读取目录/评分
+  const user = await getSessionUser();
   if (!user) {
     redirect("/login");
   }
+
+  const [{ books, authors }, ratingStats] = await Promise.all([
+    getCatalog(),
+    getRatingStats(),
+  ]);
   const ratingAverages = Object.fromEntries(
     ratingStats.map((stat) => [stat.bookId, stat.avgValue]),
   );
