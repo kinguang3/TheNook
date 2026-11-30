@@ -176,16 +176,19 @@ export function Sidebar({ userEmail }: SidebarProps) {
       <nav className="sidebar-nav" aria-label="主导航">
         {NAV_ITEMS.filter(
           (item) => !item.requiresGuest || !isLoggedIn,
-        ).map((item) => (
-          <Link
-            key={item.id}
-            href={item.href}
-            className={`sidebar-link${isActive(item.id) ? " active" : ""}`}
-            aria-current={isActive(item.id) ? "page" : undefined}
-          >
-            {item.label}
-          </Link>
-        ))}
+        ).map((item) => {
+          const active = isActive(item.id);
+          return (
+            <Link
+              key={item.id}
+              href={item.href}
+              className={`sidebar-link${active ? " active" : ""}`}
+              aria-current={active ? "page" : undefined}
+            >
+              {item.label}
+            </Link>
+          );
+        })}
       </nav>
 
       <div className="sidebar-foot">
