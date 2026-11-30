@@ -84,7 +84,7 @@ export function ShelfClient({
     (bookId: string, progress: number) => {
       markBusy(bookId, true);
       void setProgress(bookId, progress)
-        .then((result) => applyServerResult(result))
+        .then(applyServerResult)
         .catch(() => setError("网络异常，阅读进度未保存。"))
         .finally(() => markBusy(bookId, false));
     },
@@ -149,7 +149,7 @@ export function ShelfClient({
 
       markBusy(book.id, true);
       void setStatus(book.id, next)
-        .then((result) => applyServerResult(result))
+        .then(applyServerResult)
         // 网络异常时保留乐观状态，避免 busy 标志永久卡住按钮
         .catch(() => setError("网络异常，阅读状态未保存。"))
         .finally(() => markBusy(book.id, false));
