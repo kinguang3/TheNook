@@ -8,10 +8,12 @@ export const SESSION_COOKIE_PREFIX = "sb-";
 
 // 会话 Cookie 可能是整块，也可能被拆成 -auth-token.0 / .1；
 // PKCE verifier 等同前缀 Cookie 不算会话，避免为它们白跑验签。
+const SESSION_COOKIE_PATTERN = /-auth-token(?:\.\d+)?$/;
+
 export function isSessionCookie(name: string): boolean {
   return (
     name.startsWith(SESSION_COOKIE_PREFIX) &&
-    /-auth-token(?:\.\d+)?$/.test(name)
+    SESSION_COOKIE_PATTERN.test(name)
   );
 }
 
