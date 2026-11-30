@@ -40,6 +40,7 @@ export async function setProgress(
 
   const progress = Math.min(Math.max(Math.round(progressValue), 0), 100);
   const supabase = await createClient();
+  const now = new Date().toISOString();
 
   // upsert + select 一次往返拿回写入后的行，省掉重新查询整张书架
   const { data, error } = await supabase
@@ -50,8 +51,8 @@ export async function setProgress(
         book_id: bookId,
         progress,
         status: deriveShelfStatus(progress),
-        last_read_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        last_read_at: now,
+        updated_at: now,
       },
       { onConflict: "user_id,book_id" },
     )
@@ -79,6 +80,7 @@ export async function setStatus(
 
   const progress = status === "finished" ? 100 : status === "unread" ? 0 : null;
   const supabase = await createClient();
+  const now = new Date().toISOString();
 
   const record: {
     user_id: string;
@@ -91,8 +93,8 @@ export async function setStatus(
     user_id: user.id,
     book_id: bookId,
     status,
-    last_read_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
+    last_read_at: now,
+    updated_at: now,
   };
   if (progress !== null) {
     record.progress = progress;
