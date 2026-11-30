@@ -115,10 +115,8 @@ export default function HomeClient({
       return true
     })
 
-    // Sort
-    if (sortBy === 'year') {
-      filtered.sort((a, b) => a.year - b.year)
-    } else {
+    // 目录本身已按 year 升序，年份视图保持原顺序；只有评分视图需要重排
+    if (sortBy === 'rating') {
       filtered.sort((a, b) => {
         const aRating = ratingMap.get(a.id)
         const bRating = ratingMap.get(b.id)
