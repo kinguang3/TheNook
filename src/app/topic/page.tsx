@@ -68,11 +68,10 @@ export default async function TopicPage({ searchParams }: TopicPageProps) {
     notFound();
   }
 
-  const topicBooks = books
-    .filter((book) =>
-      type === "author" ? book.authorId === id : book.seriesId === id,
-    )
-    .sort((a, b) => a.year - b.year);
+  // 目录已按 year 升序，筛选后保持原顺序，无需再排一次
+  const topicBooks = books.filter((book) =>
+    type === "author" ? book.authorId === id : book.seriesId === id,
+  );
 
   // 只取当前专题书目的笔记：主题不存在时也不会白发一次查询
   const notes: Record<string, string> = user
