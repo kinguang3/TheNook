@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { setRating } from "@/app/actions/user-data";
 import type { RatingStatView } from "@/lib/types";
@@ -18,7 +18,9 @@ type SaveState =
   | { kind: "saved"; value: number }
   | { kind: "error"; message: string };
 
-export function UserRating({
+const STAR_VALUES = [1, 2, 3, 4, 5];
+
+export const UserRating = memo(function UserRating({
   bookId,
   initialRating,
   isAuthed,
@@ -100,7 +102,7 @@ export function UserRating({
         onMouseLeave={() => setPreview(0)}
       >
         <div className="user-rating-stars" role="group" aria-label="我的评分">
-          {[1, 2, 3, 4, 5].map((value) => (
+          {STAR_VALUES.map((value) => (
             <button
               key={value}
               type="button"
@@ -129,4 +131,4 @@ export function UserRating({
       </p>
     </div>
   );
-}
+});
