@@ -85,14 +85,21 @@ export function SearchClient({
   const results = useMemo(() => {
     if (!hasKeyword) return null;
 
-    // 书籍维度：不含 note（用户私人笔记）
-    const matchedBookEntries = searchIndex.bookEntries.filter((entry) =>
-      entry.text.includes(keyword),
-    );
+    // 书籍与时间线维度共用一次遍历：分别命中 text / timelineText
+    const matchedBookEntries: typeof searchIndex.bookEntries = [];
+    const timelineItems: Book[] = [];
+    for (const entry of searchIndex.bookEntries) {
+      if (entry.text.includes(keyword)) {
+        matchedBookEntries.push(entry);
+      }
+      if (entry.timelineText.includes(keyword)) {
+        timelineItems.push(entry.book);
+      }
+    }
+
     const matchedAuthorIds = new Set(
       matchedBookEntries.map((entry) => entry.book.authorId),
     );
-
     const matchedAuthors = searchIndex.authorEntries
       .filter(
         (entry) =>
@@ -102,11 +109,6 @@ export function SearchClient({
       .map((entry) => entry.author);
 
     const matchedBooks = matchedBookEntries.map((entry) => entry.book);
-
-    // 时间线维度：定位节点用 title / year / readTime / tags
-    const timelineItems = searchIndex.bookEntries
-      .filter((entry) => entry.timelineText.includes(keyword))
-      .map((entry) => entry.book);
 
     return { matchedAuthors, matchedBooks, timelineItems };
   }, [hasKeyword, keyword, searchIndex]);
@@ -191,43 +193,46 @@ export function SearchClient({
               <p className="meta-text search-empty">没有匹配的书籍。</p>
             ) : (
               <div className="search-list">
-                {results.matchedBooks.map((book) => (
-                  <Link
-                    key={book.id}
-                    className="search-row has-cover"
-                    href={`/books/${book.id}/reviews`}
-                  >
-                    <div className={`cover-block ${book.coverTone}`}>
-                      {book.coverUrl ? (
-                        <Image
-                          className="cover-image"
-                          src={book.coverUrl}
-                          alt={`${book.title} 封面`}
-                          fill
-                          sizes="(max-width: 640px) 72px, 64px"
-                        />
-                      ) : (
-                        <span className="cover-mark">{book.coverMark}</span>
-                      )}
-                    </div>
-                    <div className="search-row-text">
-                      <div className="search-row-head">
-                        <h3 className="search-row-title">{book.title}</h3>
-                        <span className="meta-text">
-                          {book.year}　{book.readTime}　
-                          {(ratingAverages[book.id] ?? book.rating) > 0
-                            ? `${(ratingAverages[book.id] ?? book.rating).toFixed(1)} / 5`
-                            : "暂无评分"}
-                        </span>
+                {results.matchedBooks.map((book) => {
+                  const rating = ratingAverages[book.id] ?? book.rating;
+                  return (
+                    <Link
+                      key={book.id}
+                      className="search-row has-cover"
+                      href={`/books/${book.id}/reviews`}
+                    >
+                      <div className={`cover-block ${book.coverTone}`}>
+                        {book.coverUrl ? (
+                          <Image
+                            className="cover-image"
+                            src={book.coverUrl}
+                            alt={`${book.title} 封面`}
+                            fill
+                            sizes="(max-width: 640px) 72px, 64px"
+                          />
+                        ) : (
+                          <span className="cover-mark">{book.coverMark}</span>
+                        )}
                       </div>
-                      <p className="meta-text">
-                        {book.authorName}，{book.seriesName}
-                      </p>
-                      <p className="search-row-desc">{book.blurb}</p>
-                      <p className="card-tags">{book.tags.join("，")}</p>
-                    </div>
-                  </Link>
-                ))}
+                      <div className="search-row-text">
+                        <div className="search-row-head">
+                          <h3 className="search-row-title">{book.title}</h3>
+                          <span className="meta-text">
+                            {book.year}　{book.readTime}　
+                            {rating > 0
+                              ? `${rating.toFixed(1)} / 5`
+                              : "暂无评分"}
+                          </span>
+                        </div>
+                        <p className="meta-text">
+                          {book.authorName}，{book.seriesName}
+                        </p>
+                        <p className="search-row-desc">{book.blurb}</p>
+                        <p className="card-tags">{book.tags.join("，")}</p>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
             )}
           </section>
