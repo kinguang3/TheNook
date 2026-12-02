@@ -85,21 +85,21 @@ export function SearchClient({
   const results = useMemo(() => {
     if (!hasKeyword) return null;
 
-    // 书籍与时间线维度共用一次遍历：分别命中 text / timelineText
-    const matchedBookEntries: typeof searchIndex.bookEntries = [];
+    // 书籍与时间线维度共用一次遍历：分别命中 text / timelineText，
+    // 同时收集作者 id，避免再为作者维度过一遍命中书籍
+    const matchedBooks: Book[] = [];
     const timelineItems: Book[] = [];
+    const matchedAuthorIds = new Set<string>();
     for (const entry of searchIndex.bookEntries) {
       if (entry.text.includes(keyword)) {
-        matchedBookEntries.push(entry);
+        matchedBooks.push(entry.book);
+        matchedAuthorIds.add(entry.book.authorId);
       }
       if (entry.timelineText.includes(keyword)) {
         timelineItems.push(entry.book);
       }
     }
 
-    const matchedAuthorIds = new Set(
-      matchedBookEntries.map((entry) => entry.book.authorId),
-    );
     const matchedAuthors = searchIndex.authorEntries
       .filter(
         (entry) =>
@@ -107,8 +107,6 @@ export function SearchClient({
           matchedAuthorIds.has(entry.author.id),
       )
       .map((entry) => entry.author);
-
-    const matchedBooks = matchedBookEntries.map((entry) => entry.book);
 
     return { matchedAuthors, matchedBooks, timelineItems };
   }, [hasKeyword, keyword, searchIndex]);
