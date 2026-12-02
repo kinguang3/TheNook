@@ -31,6 +31,7 @@ export function Sidebar({ userEmail }: SidebarProps) {
   // 视觉宽度由 layout 里的内联脚本提前恢复，挂载后再同步状态与 aria 值。
   const [width, setWidth] = useState(DEFAULT_WIDTH);
   const skipInitialWidthEffect = useRef(true);
+  const skipInitialPersist = useRef(true);
   const dragCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -53,8 +54,13 @@ export function Sidebar({ userEmail }: SidebarProps) {
     document.documentElement.style.setProperty("--sidebar-w", `${width}px`);
   }, [width]);
 
-  // 拖拽时 width 每帧都在变：延迟写入 localStorage，避免同步 I/O 阻塞拖动
+  // 拖拽时 width 每帧都在变：延迟写入 localStorage，避免同步 I/O 阻塞拖动。
+  // 首次挂载不写默认值，避免每次打开页面都做一次无意义的存储写入。
   useEffect(() => {
+    if (skipInitialPersist.current) {
+      skipInitialPersist.current = false;
+      return;
+    }
     const timer = window.setTimeout(() => {
       try {
         localStorage.setItem("sidebar-width", String(width));
