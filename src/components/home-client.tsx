@@ -192,14 +192,17 @@ export default function HomeClient({
     if (!el) return
 
     let frame = 0
+    let top = 0
+    let height = 0
+
+    // 滚动帧里只读缓存的 top/height，避免每帧 getBoundingClientRect 触发重排
     const update = () => {
       frame = 0
-      const rect = el.getBoundingClientRect()
-      if (rect.height <= 0) return
+      if (height <= 0) return
       const readingLine = window.innerHeight * 0.55
       const progress = Math.min(
         1,
-        Math.max(0, (readingLine - rect.top) / rect.height),
+        Math.max(0, (readingLine - (top - window.scrollY)) / height),
       )
       el.style.setProperty('--beam-progress', progress.toFixed(4))
     }
@@ -207,16 +210,26 @@ export default function HomeClient({
       if (frame) return
       frame = window.requestAnimationFrame(update)
     }
+    const measure = () => {
+      const rect = el.getBoundingClientRect()
+      top = rect.top + window.scrollY
+      height = rect.height
+      update()
+    }
 
-    update()
+    measure()
+    // 图片/字体加载或筛选改变高度时重新测量，滚动过程中则不再读布局
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
     window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
+    window.addEventListener('resize', measure)
     return () => {
+      observer.disconnect()
       window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
+      window.removeEventListener('resize', measure)
       if (frame) window.cancelAnimationFrame(frame)
     }
-  }, [sortBy, filteredBooks.length])
+  }, [sortBy, filteredBooks])
 
   const clearFilters = () => {
     setRegionFilter('all')
