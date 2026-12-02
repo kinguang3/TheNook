@@ -101,16 +101,12 @@ export function Sidebar({ userEmail }: SidebarProps) {
     const resizer = event.currentTarget;
     let latest = startWidth;
     let dirty = false;
+    let frame = 0;
 
     // 拖动期间直接写 CSS 变量，只在松手时同步 React 状态：
-    // 避免每个 pointermove 都重渲染侧边栏与导航
-    const handleMove = (moveEvent: PointerEvent) => {
-      latest = Math.min(
-        Math.max(startWidth + (moveEvent.clientX - startX), MIN_WIDTH),
-        MAX_WIDTH,
-      );
-      if (latest === startWidth && !dirty) return;
-      dirty = true;
+    // 避免每个 pointermove 都重渲染侧边栏与导航；再用 rAF 合并同一帧内的多次移动
+    const applyWidth = () => {
+      frame = 0;
       document.documentElement.style.setProperty(
         "--sidebar-w",
         `${latest}px`,
@@ -118,11 +114,26 @@ export function Sidebar({ userEmail }: SidebarProps) {
       resizer.setAttribute("aria-valuenow", String(latest));
     };
 
+    const handleMove = (moveEvent: PointerEvent) => {
+      latest = Math.min(
+        Math.max(startWidth + (moveEvent.clientX - startX), MIN_WIDTH),
+        MAX_WIDTH,
+      );
+      if (latest === startWidth && !dirty) return;
+      dirty = true;
+      if (frame) return;
+      frame = window.requestAnimationFrame(applyWidth);
+    };
+
     function cleanup() {
       document.removeEventListener("pointermove", handleMove);
       document.removeEventListener("pointerup", handleUp);
       document.removeEventListener("pointercancel", handleUp);
       document.body.classList.remove("sidebar-resizing");
+      if (frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
       dragCleanupRef.current = null;
     }
 
