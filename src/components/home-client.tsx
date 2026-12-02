@@ -76,7 +76,7 @@ export default function HomeClient({
   }, [ratingStats])
 
   const filteredBooks = useMemo(() => {
-    const filtered = initialBooks.filter((book) => {
+    return initialBooks.filter((book) => {
       // Region filter
       if (regionFilter !== 'all') {
         const isUK = book.tags.includes('欧美')
@@ -114,32 +114,31 @@ export default function HomeClient({
 
       return true
     })
+  }, [initialBooks, regionFilter, eraFilter, typeFilter])
 
-    // 目录本身已按 year 升序，年份视图保持原顺序；只有评分视图需要重排
-    if (sortBy === 'rating') {
-      filtered.sort((a, b) => {
-        const aRating = ratingMap.get(a.id)
-        const bRating = ratingMap.get(b.id)
-        const aVal = aRating ? aRating.avg : a.rating
-        const bVal = bRating ? bRating.avg : b.rating
-        return bVal - aVal
-      })
-    }
-
-    return filtered
-  }, [initialBooks, sortBy, regionFilter, eraFilter, typeFilter, ratingMap])
+  // 筛选与排序拆开：切换排序不重跑筛选；目录本身已按 year 升序，年份视图保持原顺序
+  const displayBooks = useMemo(() => {
+    if (sortBy !== 'rating') return filteredBooks
+    return [...filteredBooks].sort((a, b) => {
+      const aRating = ratingMap.get(a.id)
+      const bRating = ratingMap.get(b.id)
+      const aVal = aRating ? aRating.avg : a.rating
+      const bVal = bRating ? bRating.avg : b.rating
+      return bVal - aVal
+    })
+  }, [filteredBooks, sortBy, ratingMap])
 
   // Group books by year for chronological view
   const booksByYear = useMemo(() => {
     if (sortBy !== 'year') return null
     const groups = new Map<number, Book[]>()
-    for (const book of filteredBooks) {
+    for (const book of displayBooks) {
       const existing = groups.get(book.year) || []
       existing.push(book)
       groups.set(book.year, existing)
     }
     return groups
-  }, [filteredBooks, sortBy])
+  }, [displayBooks, sortBy])
 
   // Use cover_mark as CASE number
   const caseNumbers = useMemo(() => {
@@ -229,7 +228,7 @@ export default function HomeClient({
       window.removeEventListener('resize', measure)
       if (frame) window.cancelAnimationFrame(frame)
     }
-  }, [sortBy, filteredBooks])
+  }, [sortBy, displayBooks])
 
   const clearFilters = () => {
     setRegionFilter('all')
@@ -238,7 +237,7 @@ export default function HomeClient({
   }
 
   // 时间线首张封面通常就是首屏 LCP，交给 next/image 预加载
-  const leadBookId = filteredBooks[0]?.id
+  const leadBookId = displayBooks[0]?.id
 
   const hasActiveFilters = regionFilter !== 'all' || eraFilter !== 'all' || typeFilter !== 'all'
 
@@ -366,7 +365,7 @@ export default function HomeClient({
             ))
           ) : (
             // Flat list view for rating sort
-            filteredBooks.map(renderBookCard)
+            displayBooks.map(renderBookCard)
           )}
         </div>
       </main>
