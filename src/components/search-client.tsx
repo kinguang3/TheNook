@@ -49,37 +49,41 @@ export function SearchClient({
   const keyword = normalize(query);
   const hasKeyword = keyword.length > 0;
 
-  // 作者书目数用一次遍历预聚合，避免每个作者都重新扫一遍全部书籍
-  const bookCountByAuthor = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const book of books) {
-      counts.set(book.authorId, (counts.get(book.authorId) ?? 0) + 1);
-    }
-    return counts;
-  }, [books]);
-
-  // 目录只变一次：预先拼好小写检索串，避免每次输入都对每个字段重复 toLowerCase
+  // 目录只变一次：预先拼好小写检索串，避免每次输入都对每个字段重复 toLowerCase；
+  // 作者书目数顺手在同一次遍历里预聚合
   const searchIndex = useMemo(() => {
-    const bookEntries = books.map((book) => ({
-      book,
-      text: [
-        book.title,
-        book.blurb,
-        book.authorName,
-        book.seriesName,
-        ...book.tags,
-      ]
-        .join("\n")
-        .toLowerCase(),
-      timelineText: [book.title, String(book.year), book.readTime, ...book.tags]
-        .join("\n")
-        .toLowerCase(),
-    }));
+    const bookCountByAuthor = new Map<string, number>();
+    const bookEntries = books.map((book) => {
+      bookCountByAuthor.set(
+        book.authorId,
+        (bookCountByAuthor.get(book.authorId) ?? 0) + 1,
+      );
+      return {
+        book,
+        text: [
+          book.title,
+          book.blurb,
+          book.authorName,
+          book.seriesName,
+          ...book.tags,
+        ]
+          .join("\n")
+          .toLowerCase(),
+        timelineText: [
+          book.title,
+          String(book.year),
+          book.readTime,
+          ...book.tags,
+        ]
+          .join("\n")
+          .toLowerCase(),
+      };
+    });
     const authorEntries = authors.map((author) => ({
       author,
       text: `${author.name}\n${author.summary}`.toLowerCase(),
     }));
-    return { bookEntries, authorEntries };
+    return { bookEntries, authorEntries, bookCountByAuthor };
   }, [authors, books]);
 
   const results = useMemo(() => {
@@ -159,7 +163,8 @@ export function SearchClient({
             ) : (
               <div className="search-list">
                 {results.matchedAuthors.map((author) => {
-                  const bookCount = bookCountByAuthor.get(author.id) ?? 0;
+                  const bookCount =
+                    searchIndex.bookCountByAuthor.get(author.id) ?? 0;
                   return (
                     <Link
                       key={author.id}
