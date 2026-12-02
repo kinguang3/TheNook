@@ -11,29 +11,31 @@ type RegionFilter = 'all' | 'uk' | 'jp'
 type EraFilter = 'all' | 'pre-1980' | '1980s' | '1990s' | '2000s' | '2010s' | '2020s'
 type TypeFilter = 'all' | 'detective' | 'standalone' | 'locked-room' | 'serial'
 
-const regionOptions: { value: RegionFilter; label: string; field: 'REGION' }[] = [
-  { value: 'all', label: '全部地区', field: 'REGION' },
-  { value: 'uk', label: '欧美', field: 'REGION' },
-  { value: 'jp', label: '日系', field: 'REGION' },
+const regionOptions: { value: RegionFilter; label: string }[] = [
+  { value: 'all', label: '全部地区' },
+  { value: 'uk', label: '欧美' },
+  { value: 'jp', label: '日系' },
 ]
 
-const eraOptions: { value: EraFilter; label: string; field: 'ERA' }[] = [
-  { value: 'all', label: '全部年代', field: 'ERA' },
-  { value: 'pre-1980', label: '1980 年前', field: 'ERA' },
-  { value: '1980s', label: '1980s', field: 'ERA' },
-  { value: '1990s', label: '1990s', field: 'ERA' },
-  { value: '2000s', label: '2000s', field: 'ERA' },
-  { value: '2010s', label: '2010s', field: 'ERA' },
-  { value: '2020s', label: '2020s', field: 'ERA' },
+const eraOptions: { value: EraFilter; label: string }[] = [
+  { value: 'all', label: '全部年代' },
+  { value: 'pre-1980', label: '1980 年前' },
+  { value: '1980s', label: '1980s' },
+  { value: '1990s', label: '1990s' },
+  { value: '2000s', label: '2000s' },
+  { value: '2010s', label: '2010s' },
+  { value: '2020s', label: '2020s' },
 ]
 
-const typeOptions: { value: TypeFilter; label: string; field: 'TYPE' }[] = [
-  { value: 'all', label: '全部类型', field: 'TYPE' },
-  { value: 'detective', label: '本格推理', field: 'TYPE' },
-  { value: 'standalone', label: '独立作品', field: 'TYPE' },
-  { value: 'locked-room', label: '孤岛/不可能犯罪', field: 'TYPE' },
-  { value: 'serial', label: '连环杀手', field: 'TYPE' },
+const typeOptions: { value: TypeFilter; label: string }[] = [
+  { value: 'all', label: '全部类型' },
+  { value: 'detective', label: '本格推理' },
+  { value: 'standalone', label: '独立作品' },
+  { value: 'locked-room', label: '孤岛/不可能犯罪' },
+  { value: 'serial', label: '连环杀手' },
 ]
+
+const LOCKED_ROOM_TAGS = ['孤岛悬疑', '不可能犯罪']
 
 interface HomeClientProps {
   initialBooks: Book[]
@@ -105,7 +107,7 @@ export default function HomeClient({
           if (book.seriesId) return false
         }
         if (typeFilter === 'locked-room') {
-          if (!book.tags.some((t) => ['孤岛悬疑', '不可能犯罪'].includes(t))) return false
+          if (!book.tags.some((tag) => LOCKED_ROOM_TAGS.includes(tag))) return false
         }
         if (typeFilter === 'serial') {
           if (!book.tags.includes('连环杀手')) return false
